@@ -5,419 +5,652 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <title>FitAI Pro</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap');
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
-  --lime:#C8F135;--lime2:#a8d020;
-  --dark:#0D0D0D;--dark2:#161616;--dark3:#1E1E1E;--dark4:#2A2A2A;--dark5:#333;
-  --white:#FAFAFA;--muted:#888;--muted2:#666;
-  --red:#FF4F4F;--blue:#4F8EFF;--orange:#FF8C42;
-  --font-h:'Syne',sans-serif;--font-b:'Space Grotesk',sans-serif;
-  --tg-safe-top: env(safe-area-inset-top, 0px);
-  --tg-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --lime:#C8F135;--lime2:#a8d020;--limeg:linear-gradient(135deg,#C8F135,#4ADE80);
+  --dark:#07090F;--d2:#0C0F1A;--d3:#111520;--d4:#181D2E;--d5:#1E2438;
+  --glass:rgba(255,255,255,0.03);--glass2:rgba(255,255,255,0.06);--glass3:rgba(255,255,255,0.09);
+  --white:#EEF2FF;--muted:rgba(180,195,255,0.45);--muted2:rgba(180,195,255,0.22);
+  --red:#FF4F6B;--blue:#4F8EFF;--orange:#FF8C42;--cyan:#00D8FF;--purple:#B06EFF;
+  --border:rgba(255,255,255,0.07);
+  --font-h:'Outfit',sans-serif;--font-b:'DM Sans',sans-serif;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
 }
 html,body{height:100%;overflow:hidden;background:var(--dark);}
-body{font-family:var(--font-b);color:var(--white);}
+body{font-family:var(--font-b);color:var(--white);font-size:14px;}
 
-.app{
-  height:100vh;display:flex;flex-direction:column;
-  padding-top:var(--tg-safe-top);
-  padding-bottom:var(--tg-safe-bottom);
-  background:var(--dark);
-}
+/* ORBS */
+.orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:ofloat 9s ease-in-out infinite;}
+.o1{width:300px;height:300px;background:rgba(200,241,53,0.07);top:-80px;right:-60px;}
+.o2{width:220px;height:220px;background:rgba(79,142,255,0.06);bottom:100px;left:-70px;animation-delay:3.5s;}
+.o3{width:180px;height:180px;background:rgba(176,110,255,0.06);top:40%;right:-50px;animation-delay:6s;}
+.o4{width:150px;height:150px;background:rgba(0,216,255,0.04);top:30%;left:20%;animation-delay:1.5s;}
+@keyframes ofloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-25px)}}
 
-.top-bar{
-  padding:12px 16px 8px;
-  display:flex;align-items:center;justify-content:space-between;
-  flex-shrink:0;
-}
-.avatar-ring{
-  width:38px;height:38px;border-radius:50%;
-  border:2px solid var(--lime);
-  display:flex;align-items:center;justify-content:center;
-  font-weight:700;font-size:13px;color:var(--lime);
-  background:rgba(200,241,53,0.07);
-}
-.top-title{font-family:var(--font-h);font-size:12px;font-weight:700;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
-.notif-btn{
-  width:36px;height:36px;border-radius:10px;background:var(--dark3);
-  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
-  color:var(--white);font-size:16px;position:relative;
-}
-.notif-dot{width:7px;height:7px;border-radius:50%;background:var(--lime);position:absolute;top:6px;right:6px;border:2px solid var(--dark);}
+.app{height:100vh;display:flex;flex-direction:column;padding-top:var(--st);padding-bottom:var(--sb);position:relative;z-index:1;}
 
-.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
-.content::-webkit-scrollbar{display:none;}
+/* TOP BAR */
+.topbar{padding:12px 14px 8px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.av{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--lime);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:var(--lime);background:rgba(200,241,53,0.06);backdrop-filter:blur(12px);}
+.logo{font-family:var(--font-h);font-size:13px;font-weight:800;letter-spacing:2.5px;background:var(--limeg);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-transform:uppercase;}
+.nbtn{width:34px;height:34px;border-radius:10px;background:var(--glass2);backdrop-filter:blur(12px);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;position:relative;}
+.ndot{width:7px;height:7px;border-radius:50%;background:var(--lime);position:absolute;top:4px;right:4px;border:2px solid var(--dark);box-shadow:0 0 6px rgba(200,241,53,0.6);}
 
-.screen{display:none;padding-bottom:16px;animation:fadeIn .2s ease;}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.scroll::-webkit-scrollbar{display:none;}
+.screen{display:none;animation:sani .22s ease;padding-bottom:8px;}
 .screen.active{display:block;}
-@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sani{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
-.hero-block{
-  margin:8px 16px 12px;background:var(--lime);
-  border-radius:22px;padding:18px;position:relative;overflow:hidden;
-}
-.hero-block::before{content:'';position:absolute;right:-15px;top:-15px;width:100px;height:100px;border-radius:50%;background:rgba(0,0,0,0.08);}
-.hero-block::after{content:'';position:absolute;right:10px;bottom:-25px;width:70px;height:70px;border-radius:50%;background:rgba(0,0,0,0.06);}
-.hero-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(0,0,0,0.5);margin-bottom:2px;}
-.hero-name{font-family:var(--font-h);font-size:24px;font-weight:800;color:var(--dark);line-height:1.1;margin-bottom:12px;}
-.hero-stats-row{display:flex;gap:10px;}
-.hero-stat{background:rgba(0,0,0,0.1);border-radius:10px;padding:8px 12px;}
-.hero-stat-val{font-family:var(--font-h);font-size:18px;font-weight:800;color:var(--dark);}
-.hero-stat-lbl{font-size:9px;font-weight:600;color:rgba(0,0,0,0.5);text-transform:uppercase;letter-spacing:1px;}
+/* HERO */
+.hero{margin:5px 12px 8px;border-radius:22px;padding:16px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(200,241,53,0.09) 0%,rgba(79,142,255,0.07) 50%,rgba(176,110,255,0.05) 100%);
+  border:1px solid rgba(200,241,53,0.15);backdrop-filter:blur(24px);}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;
+  background:radial-gradient(circle,rgba(200,241,53,0.18),transparent 65%);pointer-events:none;}
+.hero::after{content:'';position:absolute;bottom:-30px;left:-20px;width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle,rgba(79,142,255,0.12),transparent 65%);pointer-events:none;}
+.hlbl{font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(200,241,53,0.55);margin-bottom:3px;}
+.hname{font-family:var(--font-h);font-size:22px;font-weight:900;line-height:1.15;margin-bottom:12px;}
+.hname .hn{background:var(--limeg);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hstats{display:flex;gap:6px;}
+.hs{background:rgba(0,0,0,0.28);backdrop-filter:blur(12px);border-radius:12px;padding:7px 10px;
+  border:1px solid rgba(255,255,255,0.08);flex:1;text-align:center;transition:all .2s;}
+.hs:active{transform:scale(0.96);}
+.hsv{font-family:var(--font-h);font-size:17px;font-weight:800;color:var(--white);line-height:1;}
+.hsl{font-size:8px;font-weight:600;color:rgba(200,241,53,0.55);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
 
-.streak-row{margin:0 16px 12px;display:flex;gap:8px;}
-.streak-card{flex:1;background:var(--dark2);border-radius:16px;padding:13px;border:1px solid var(--dark4);}
-.streak-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:8px;}
-.si-lime{background:rgba(200,241,53,0.12);color:var(--lime);}
-.si-orange{background:rgba(255,140,66,0.12);color:var(--orange);}
-.si-blue{background:rgba(79,142,255,0.12);color:var(--blue);}
-.streak-val{font-family:var(--font-h);font-size:20px;font-weight:800;}
-.streak-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:1px;}
+/* STREAK CARDS */
+.srow{margin:0 12px 8px;display:flex;gap:6px;}
+.sc{flex:1;border-radius:15px;padding:11px 10px;position:relative;overflow:hidden;transition:all .2s;}
+.sc:active{transform:scale(0.97);}
+.sc.lm{background:linear-gradient(135deg,rgba(200,241,53,0.1),rgba(74,222,128,0.06));border:1px solid rgba(200,241,53,0.15);}
+.sc.or{background:linear-gradient(135deg,rgba(255,140,66,0.1),rgba(255,79,107,0.06));border:1px solid rgba(255,140,66,0.15);}
+.sc.bl{background:linear-gradient(135deg,rgba(79,142,255,0.1),rgba(176,110,255,0.06));border:1px solid rgba(79,142,255,0.15);}
+.sci{font-size:18px;margin-bottom:4px;display:block;}
+.scv{font-family:var(--font-h);font-size:19px;font-weight:800;color:var(--white);line-height:1;}
+.scl{font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-top:2px;color:var(--muted);}
 
-.sec-hdr{display:flex;justify-content:space-between;align-items:center;margin:0 16px 10px;}
-.sec-t{font-family:var(--font-h);font-size:16px;font-weight:800;}
-.sec-l{font-size:11px;color:var(--lime);cursor:pointer;font-weight:600;}
+/* WATER TRACKER */
+.wbox{margin:0 12px 8px;border-radius:17px;padding:11px 13px;
+  background:linear-gradient(135deg,rgba(0,216,255,0.07),rgba(79,142,255,0.05));
+  border:1px solid rgba(0,216,255,0.15);backdrop-filter:blur(20px);}
+.wt{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+.wttl{font-family:var(--font-h);font-size:13px;font-weight:700;}
+.wval{font-family:var(--font-h);font-size:15px;font-weight:800;color:var(--cyan);}
+.wsub{font-size:8px;color:var(--muted);margin-top:1px;}
+.cups{display:flex;gap:5px;}
+.cup{width:28px;height:32px;border-radius:0 0 7px 7px;border:1.5px solid rgba(0,216,255,0.2);position:relative;cursor:pointer;overflow:hidden;transition:all .2s;flex-shrink:0;}
+.cup.on{border-color:var(--cyan);box-shadow:0 0 8px rgba(0,216,255,0.25);}
+.cf{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,var(--cyan),rgba(79,142,255,0.4));transition:height .35s cubic-bezier(.34,1.56,.64,1);}
 
-.today-card{margin:0 16px 12px;background:var(--dark2);border-radius:20px;border:1px solid var(--dark4);overflow:hidden;}
-.today-top{padding:14px 14px 12px;border-bottom:1px solid var(--dark4);}
-.today-title{font-family:var(--font-h);font-size:17px;font-weight:800;margin-bottom:3px;}
-.today-sub{font-size:11px;color:var(--muted);display:flex;gap:12px;}
-.today-sub span{display:flex;align-items:center;gap:3px;}
-.prog-bar-wrap{height:3px;background:var(--dark4);border-radius:2px;margin-top:12px;}
-.prog-bar-fill{height:100%;background:var(--lime);border-radius:2px;}
+/* SECTION HEADER */
+.sh{display:flex;justify-content:space-between;align-items:center;margin:0 12px 7px;}
+.st{font-family:var(--font-h);font-size:14px;font-weight:700;}
+.sl{font-size:10px;font-weight:600;color:var(--lime);cursor:pointer;}
 
-.exs-list{padding:6px 0;}
-.ex-row{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;transition:background .15s;}
-.ex-row:active{background:var(--dark3);}
-.ex-check{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--dark5);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:10px;}
-.ex-check.done{background:var(--lime);border-color:var(--lime);color:var(--dark);}
-.ex-name{font-size:13px;font-weight:500;flex:1;}
-.ex-name.done{color:var(--muted2);text-decoration:line-through;}
-.ex-meta{font-size:11px;color:var(--muted);}
+/* TODAY CARD */
+.tc{margin:0 12px 8px;border-radius:19px;overflow:hidden;background:var(--glass2);backdrop-filter:blur(24px);border:1px solid var(--border);}
+.tc-top{padding:12px 13px 10px;border-bottom:1px solid rgba(255,255,255,0.05);}
+.tbadge{display:inline-flex;align-items:center;gap:3px;background:rgba(200,241,53,0.08);
+  border:1px solid rgba(200,241,53,0.17);border-radius:16px;padding:2px 8px;
+  font-size:8px;font-weight:700;color:var(--lime);margin-bottom:5px;letter-spacing:.5px;}
+.ttitle{font-family:var(--font-h);font-size:15px;font-weight:800;margin-bottom:4px;}
+.tmeta{font-size:9px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;}
+.pb{margin-top:8px;}
+.pbg{height:3px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden;}
+.pf{height:100%;border-radius:2px;background:var(--limeg);transition:width .8s cubic-bezier(.34,1.1,.64,1);}
+.pt{display:flex;justify-content:space-between;margin-top:3px;}
+.pp{font-size:8px;font-weight:700;color:var(--lime);}
+.ps{font-size:8px;color:var(--muted);}
+.erow{display:flex;align-items:center;gap:9px;padding:9px 13px;cursor:pointer;transition:background .15s;border-bottom:1px solid rgba(255,255,255,0.04);}
+.erow:last-child{border-bottom:none;}
+.erow:active{background:rgba(255,255,255,0.03);}
+.echk{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;transition:all .25s;}
+.echk.off{background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.12);color:transparent;}
+.echk.on{background:var(--limeg);border:none;color:#0D1A00;}
+.ei{flex:1;}
+.en{font-size:12px;font-weight:500;line-height:1.3;}
+.en.dn{color:var(--muted2);text-decoration:line-through;}
+.es{font-size:8px;color:var(--muted);margin-top:1px;}
+.er{font-size:10px;color:var(--muted);font-weight:600;}
 
-.start-btn{display:block;margin:0 16px 12px;width:calc(100% - 32px);padding:14px;border-radius:14px;background:var(--lime);color:var(--dark);font-family:var(--font-h);font-weight:800;font-size:14px;border:none;cursor:pointer;transition:all .15s;}
-.start-btn:active{background:var(--lime2);transform:scale(0.99);}
+/* BUTTONS */
+.abtn{display:flex;align-items:center;justify-content:center;gap:7px;
+  margin:0 12px 10px;width:calc(100% - 24px);padding:14px;border-radius:15px;
+  background:var(--limeg);color:#0A1400;font-family:var(--font-h);font-weight:800;
+  font-size:13px;border:none;cursor:pointer;transition:all .15s;
+  box-shadow:0 4px 20px rgba(200,241,53,0.2);}
+.abtn:active{transform:scale(0.98);box-shadow:none;}
 
-.ai-wrap{padding:0 16px;}
-.ai-top{display:flex;align-items:center;gap:10px;background:var(--dark2);border-radius:16px;border:1px solid var(--dark4);padding:12px;margin-bottom:12px;}
-.ai-av{width:42px;height:42px;border-radius:12px;background:var(--lime);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;color:var(--dark);}
-.ai-name-lbl{font-family:var(--font-h);font-size:15px;font-weight:800;}
-.ai-status{font-size:10px;color:var(--lime);font-weight:600;display:flex;align-items:center;gap:3px;margin-top:2px;}
-.pulse{width:5px;height:5px;border-radius:50%;background:var(--lime);animation:pulse 2s infinite;}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+/* QUICK GRID */
+.qg{margin:0 12px 8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.qc{border-radius:15px;padding:13px;cursor:pointer;transition:all .2s;backdrop-filter:blur(20px);}
+.qc:active{transform:scale(0.97);}
+.qc.g1{background:linear-gradient(135deg,rgba(200,241,53,0.08),rgba(74,222,128,0.04));border:1px solid rgba(200,241,53,0.14);}
+.qc.g2{background:linear-gradient(135deg,rgba(79,142,255,0.08),rgba(176,110,255,0.04));border:1px solid rgba(79,142,255,0.14);}
+.qc.g3{background:linear-gradient(135deg,rgba(255,140,66,0.08),rgba(255,79,107,0.04));border:1px solid rgba(255,140,66,0.14);}
+.qc.g4{background:linear-gradient(135deg,rgba(0,216,255,0.08),rgba(79,142,255,0.04));border:1px solid rgba(0,216,255,0.14);}
+.qi{font-size:22px;margin-bottom:7px;display:block;}
+.qt{font-family:var(--font-h);font-size:12px;font-weight:700;}
+.qs{font-size:9px;color:var(--muted);margin-top:2px;}
 
-.chat-msgs{background:var(--dark2);border-radius:16px;border:1px solid var(--dark4);padding:12px;margin-bottom:10px;height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;}
-.chat-msgs::-webkit-scrollbar{display:none;}
-.msg{max-width:90%;padding:9px 12px;border-radius:14px;font-size:12px;line-height:1.5;}
-.msg-ai{background:var(--dark3);color:var(--white);border-radius:14px 14px 14px 3px;align-self:flex-start;}
-.msg-user{background:var(--lime);color:var(--dark);font-weight:600;border-radius:14px 14px 3px 14px;align-self:flex-end;}
-.typing-row{display:none;align-self:flex-start;}
-.typing-row.show{display:flex;}
-.typing-bubble{background:var(--dark3);border-radius:14px 14px 14px 3px;padding:10px 14px;display:flex;gap:3px;align-items:center;}
-.td{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:td 1.2s infinite;}
+/* AI */
+.aiw{padding:0 12px;}
+.aihero{border-radius:19px;padding:13px;margin-bottom:9px;
+  background:linear-gradient(135deg,rgba(200,241,53,0.07),rgba(79,142,255,0.05),rgba(176,110,255,0.03));
+  border:1px solid rgba(200,241,53,0.12);backdrop-filter:blur(24px);display:flex;align-items:center;gap:11px;}
+.aiav{width:44px;height:44px;border-radius:14px;background:var(--limeg);
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
+  box-shadow:0 4px 15px rgba(200,241,53,0.25);}
+.ain{font-family:var(--font-h);font-size:14px;font-weight:800;}
+.aist{font-size:9px;color:var(--lime);font-weight:600;display:flex;align-items:center;gap:4px;margin-top:2px;}
+.pulse{width:5px;height:5px;border-radius:50%;background:var(--lime);animation:pl 2s infinite;flex-shrink:0;}
+@keyframes pl{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.chatw{background:rgba(255,255,255,0.02);backdrop-filter:blur(24px);border:1px solid var(--border);
+  border-radius:17px;padding:10px;margin-bottom:8px;height:230px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:7px;}
+.chatw::-webkit-scrollbar{display:none;}
+.msg{max-width:90%;padding:9px 12px;font-size:12px;line-height:1.55;}
+.mai{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);
+  border-radius:14px 14px 14px 3px;align-self:flex-start;color:var(--white);}
+.mu{background:var(--limeg);color:#0A1400;font-weight:600;border-radius:14px 14px 3px 14px;align-self:flex-end;}
+.tr{display:none;align-self:flex-start;}
+.tr.show{display:flex;}
+.tb{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);
+  border-radius:14px 14px 14px 3px;padding:9px 13px;display:flex;gap:3px;align-items:center;}
+.td{width:4px;height:4px;border-radius:50%;background:var(--muted);animation:tda 1.2s infinite;}
 .td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
-@keyframes td{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+@keyframes tda{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+.chps{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.chp{font-size:9px;font-weight:600;padding:6px 10px;border-radius:16px;background:var(--glass2);
+  backdrop-filter:blur(10px);border:1px solid var(--border);color:var(--muted);
+  cursor:pointer;white-space:nowrap;transition:all .15s;}
+.chp:active{border-color:rgba(200,241,53,0.4);color:var(--lime);}
+.crow{display:flex;gap:6px;}
+.cinp{flex:1;padding:10px 12px;border-radius:12px;background:var(--glass2);backdrop-filter:blur(12px);
+  border:1px solid var(--border);color:var(--white);font-size:12px;font-family:var(--font-b);outline:none;}
+.cinp:focus{border-color:rgba(200,241,53,0.3);}
+.cinp::placeholder{color:var(--muted2);}
+.sbtn{width:40px;height:40px;border-radius:12px;background:var(--limeg);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:17px;color:#0A1400;flex-shrink:0;
+  box-shadow:0 3px 12px rgba(200,241,53,0.2);}
 
-.chips-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
-.chip{font-size:10px;font-weight:600;padding:6px 10px;border-radius:18px;background:var(--dark3);border:1px solid var(--dark5);color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap;}
-.chip:active{border-color:var(--lime);color:var(--lime);}
+/* WORKOUT */
+.ltabs{display:flex;gap:5px;margin:0 12px 9px;overflow-x:auto;padding-bottom:2px;}
+.ltabs::-webkit-scrollbar{display:none;}
+.ltab{padding:6px 13px;border-radius:16px;font-size:10px;font-weight:700;cursor:pointer;
+  border:1px solid var(--border);color:var(--muted);background:var(--glass2);
+  backdrop-filter:blur(10px);white-space:nowrap;flex-shrink:0;transition:all .15s;}
+.ltab.on{background:var(--limeg);color:#0A1400;border-color:transparent;box-shadow:0 3px 10px rgba(200,241,53,0.2);}
+.wc{margin:0 12px 7px;border-radius:17px;padding:13px;display:flex;align-items:center;
+  gap:11px;cursor:pointer;transition:all .2s;backdrop-filter:blur(20px);position:relative;overflow:hidden;}
+.wc:active{transform:scale(0.98);}
+.wc::before{content:'';position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:50%;opacity:0.06;pointer-events:none;}
+.wc.lm{background:linear-gradient(135deg,rgba(200,241,53,0.07),rgba(74,222,128,0.04));border:1px solid rgba(200,241,53,0.13);}
+.wc.lm::before{background:var(--lime);}
+.wc.rd{background:linear-gradient(135deg,rgba(255,79,107,0.07),rgba(255,140,66,0.04));border:1px solid rgba(255,79,107,0.13);}
+.wc.rd::before{background:var(--red);}
+.wc.bl{background:linear-gradient(135deg,rgba(79,142,255,0.07),rgba(176,110,255,0.04));border:1px solid rgba(79,142,255,0.13);}
+.wc.bl::before{background:var(--blue);}
+.wc.cy{background:linear-gradient(135deg,rgba(0,216,255,0.07),rgba(79,142,255,0.04));border:1px solid rgba(0,216,255,0.13);}
+.wc.cy::before{background:var(--cyan);}
+.wico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.wlm{background:rgba(200,241,53,0.09);}.wrd{background:rgba(255,79,107,0.09);}
+.wbl{background:rgba(79,142,255,0.09);}.wcy{background:rgba(0,216,255,0.09);}
+.wct{font-family:var(--font-h);font-size:13px;font-weight:800;}
+.wcm{font-size:9px;color:var(--muted);margin-top:2px;}
+.wb{font-size:8px;font-weight:700;padding:2px 7px;border-radius:14px;margin-top:4px;display:inline-block;}
+.blm{background:rgba(200,241,53,0.09);color:var(--lime);}
+.brd{background:rgba(255,79,107,0.09);color:var(--red);}
+.bbl{background:rgba(79,142,255,0.09);color:var(--blue);}
+.bcy{background:rgba(0,216,255,0.09);color:var(--cyan);}
+.wa{margin-left:auto;color:rgba(255,255,255,0.18);font-size:17px;flex-shrink:0;}
 
-.chat-row{display:flex;gap:7px;}
-.chat-inp{flex:1;padding:11px 12px;border-radius:12px;background:var(--dark3);border:1px solid var(--dark5);color:var(--white);font-size:13px;font-family:var(--font-b);outline:none;}
-.chat-inp:focus{border-color:var(--lime);}
-.chat-inp::placeholder{color:var(--muted);}
-.send-btn{width:42px;height:42px;border-radius:12px;background:var(--lime);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--dark);flex-shrink:0;}
+/* PROGRESS */
+.ph{margin:0 12px 9px;border-radius:20px;padding:15px;
+  background:linear-gradient(135deg,rgba(200,241,53,0.08),rgba(79,142,255,0.06),rgba(176,110,255,0.04));
+  border:1px solid rgba(200,241,53,0.12);backdrop-filter:blur(24px);position:relative;overflow:hidden;}
+.ph::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(200,241,53,0.1),transparent 65%);pointer-events:none;}
+.pt2{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.pbig{font-family:var(--font-h);font-size:40px;font-weight:900;background:var(--limeg);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+.pbig-l{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-top:2px;}
+.pdv{height:1px;background:rgba(255,255,255,0.06);margin-bottom:12px;}
+.pns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;text-align:center;}
+.pnv{font-family:var(--font-h);font-size:15px;font-weight:800;}
+.pnl{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-top:2px;}
+.wkg{margin:0 12px 9px;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.dc{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.dcl{font-size:8px;color:var(--muted);font-weight:700;text-transform:uppercase;}
+.bbg{height:56px;width:100%;background:var(--glass);border:1px solid rgba(255,255,255,0.05);
+  border-radius:7px;overflow:hidden;display:flex;align-items:flex-end;backdrop-filter:blur(5px);}
+.bf{width:100%;border-radius:5px;}
+.bf.act{background:var(--limeg);}
+.bf.rest{background:rgba(255,255,255,0.04);}
+.tdot{width:3px;height:3px;border-radius:50%;background:var(--lime);box-shadow:0 0 4px rgba(200,241,53,0.6);}
+.dcn{font-size:7px;color:var(--muted2);font-weight:600;}
+.bgr{margin:0 12px;display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.bc{border-radius:16px;padding:13px;backdrop-filter:blur(20px);position:relative;overflow:hidden;}
+.bc::after{content:'';position:absolute;bottom:-10px;right:-10px;width:60px;height:60px;border-radius:50%;opacity:0.05;pointer-events:none;}
+.bc.lm{background:linear-gradient(135deg,rgba(200,241,53,0.08),rgba(74,222,128,0.04));border:1px solid rgba(200,241,53,0.13);}
+.bc.lm::after{background:var(--lime);}
+.bc.bl{background:linear-gradient(135deg,rgba(79,142,255,0.08),rgba(176,110,255,0.04));border:1px solid rgba(79,142,255,0.13);}
+.bc.bl::after{background:var(--blue);}
+.bc.or{background:linear-gradient(135deg,rgba(255,140,66,0.08),rgba(255,79,107,0.04));border:1px solid rgba(255,140,66,0.13);}
+.bc.or::after{background:var(--orange);}
+.bc.cy{background:linear-gradient(135deg,rgba(0,216,255,0.08),rgba(79,142,255,0.04));border:1px solid rgba(0,216,255,0.13);}
+.bc.cy::after{background:var(--cyan);}
+.bci{font-size:19px;margin-bottom:7px;}
+.bcv{font-family:var(--font-h);font-size:22px;font-weight:900;line-height:1;}
+.bcu{font-size:10px;font-weight:400;color:var(--muted);}
+.bcl{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+.bcc{display:inline-flex;align-items:center;gap:2px;margin-top:7px;font-size:9px;font-weight:700;padding:2px 7px;border-radius:14px;}
+.cp{background:rgba(200,241,53,0.09);color:var(--lime);}
+.cn{background:rgba(255,79,107,0.09);color:var(--red);}
 
-.wlevel{display:flex;gap:6px;margin:0 16px 12px;overflow-x:auto;padding-bottom:2px;}
-.wlevel::-webkit-scrollbar{display:none;}
-.wlvl{padding:7px 14px;border-radius:18px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid var(--dark5);color:var(--muted);background:transparent;white-space:nowrap;transition:all .15s;flex-shrink:0;}
-.wlvl.on{background:var(--lime);color:var(--dark);border-color:var(--lime);}
+/* TIMER OVERLAY */
+.tov{display:none;position:fixed;inset:0;background:rgba(7,9,15,0.92);backdrop-filter:blur(18px);
+  z-index:100;align-items:center;justify-content:center;padding:18px;}
+.tov.show{display:flex;}
+.tbox{background:linear-gradient(145deg,rgba(16,20,35,0.98),rgba(10,14,24,0.98));
+  border:1px solid rgba(200,241,53,0.15);border-radius:26px;padding:26px 20px;
+  width:100%;max-width:300px;text-align:center;}
+.ttl2{font-family:var(--font-h);font-size:10px;font-weight:700;color:var(--lime);
+  text-transform:uppercase;letter-spacing:2px;margin-bottom:4px;}
+.tex{font-family:var(--font-h);font-size:15px;font-weight:700;margin-bottom:18px;}
+.trw{position:relative;width:140px;height:140px;margin:0 auto 18px;}
+.trw svg{transform:rotate(-90deg);}
+.tnum{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.tsec{font-family:var(--font-h);font-size:42px;font-weight:900;line-height:1;}
+.tsub2{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.tbtns{display:flex;gap:7px;}
+.tbtn{flex:1;padding:12px;border-radius:13px;font-family:var(--font-h);font-weight:700;font-size:11px;border:none;cursor:pointer;transition:all .15s;}
+.tbtn.st{background:var(--limeg);color:#0A1400;box-shadow:0 3px 12px rgba(200,241,53,0.2);}
+.tbtn.sk{background:rgba(255,255,255,0.06);color:var(--white);border:1px solid var(--border);}
 
-.wcards{margin:0 16px;display:flex;flex-direction:column;gap:9px;}
-.wcard{background:var(--dark2);border-radius:18px;border:1px solid var(--dark4);padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .2s;}
-.wcard:active{border-color:var(--lime);}
-.wcard-ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;}
-.ico-l{background:rgba(200,241,53,0.1);}.ico-r{background:rgba(255,79,79,0.1);}
-.ico-b{background:rgba(79,142,255,0.1);}.ico-o{background:rgba(255,140,66,0.1);}
-.wcard-t{font-family:var(--font-h);font-size:14px;font-weight:700;margin-bottom:3px;}
-.wcard-m{font-size:10px;color:var(--muted);}
-.kcal-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:18px;background:rgba(200,241,53,0.1);color:var(--lime);margin-top:5px;display:inline-block;}
-.wcard-arr{margin-left:auto;color:var(--dark5);font-size:16px;}
+/* NAV */
+.nav{flex-shrink:0;background:rgba(8,11,18,0.95);backdrop-filter:blur(24px);
+  border-top:1px solid rgba(255,255,255,0.06);display:flex;
+  padding:7px 0;padding-bottom:calc(7px + var(--sb));}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
+  border:none;background:transparent;color:var(--muted);transition:all .2s;padding:0;}
+.ni.on{color:var(--lime);}
+.nic{font-size:20px;transition:transform .2s;}
+.ni.on .nic{transform:scale(1.1);}
+.nil{font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;}
+.nid{width:3px;height:3px;border-radius:50%;background:var(--lime);margin:0 auto;opacity:0;
+  transition:opacity .2s;box-shadow:0 0 5px rgba(200,241,53,0.6);}
+.ni.on .nid{opacity:1;}
 
-.prog-big{margin:0 16px 12px;background:var(--dark2);border-radius:20px;border:1px solid var(--dark4);padding:16px;}
-.prog-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-.prog-pct{font-family:var(--font-h);font-size:36px;font-weight:800;color:var(--lime);}
-.prog-sub{font-size:11px;color:var(--muted);margin-top:2px;}
-.prog-divider{height:1px;background:var(--dark4);margin-bottom:12px;}
-.prog-nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;}
-.prog-num-val{font-family:var(--font-h);font-size:16px;font-weight:800;}
-.prog-num-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;}
-
-.week-grid{margin:0 16px 12px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
-.day-col{display:flex;flex-direction:column;align-items:center;gap:4px;}
-.day-lbl{font-size:9px;color:var(--muted);font-weight:600;text-transform:uppercase;}
-.day-bar-bg{height:56px;width:100%;background:var(--dark3);border-radius:7px;overflow:hidden;display:flex;align-items:flex-end;}
-.day-bar{width:100%;border-radius:5px;background:var(--dark5);}
-.day-bar.act{background:var(--lime);}
-.day-num{font-size:9px;color:var(--muted2);font-weight:600;}
-.today-dot{width:4px;height:4px;border-radius:50%;background:var(--lime);}
-
-.body-grid{margin:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:9px;}
-.bcard{background:var(--dark2);border-radius:16px;border:1px solid var(--dark4);padding:14px;}
-.bcard-icon{font-size:18px;margin-bottom:8px;}
-.bcard-val{font-family:var(--font-h);font-size:22px;font-weight:800;line-height:1;}
-.bcard-unit{font-size:12px;font-weight:400;color:var(--muted);}
-.bcard-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
-.bcard-change{display:inline-flex;align-items:center;gap:2px;margin-top:7px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:18px;}
-.cp{background:rgba(200,241,53,0.12);color:var(--lime);}
-.cn{background:rgba(255,79,79,0.12);color:var(--red);}
-
-.nav-bar{
-  flex-shrink:0;background:var(--dark2);border-top:1px solid var(--dark4);
-  display:flex;padding:8px 0;
-  padding-bottom:calc(8px + var(--tg-safe-bottom));
-}
-.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:color .15s;padding:0;}
-.nav-item.on{color:var(--lime);}
-.nav-icon{font-size:20px;}
-.nav-lbl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;}
-.nav-ind{width:3px;height:3px;border-radius:50%;background:var(--lime);margin:0 auto;opacity:0;}
-.nav-item.on .nav-ind{opacity:1;}
+/* COUNT-UP ANIMATION */
+@keyframes countup{from{transform:translateY(4px);opacity:0}to{transform:translateY(0);opacity:1}}
+.counting{animation:countup .4s ease;}
 </style>
 </head>
 <body>
+<div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div></div>
+
 <div class="app">
-  <div class="top-bar">
-    <div class="avatar-ring" id="user-initials">ST</div>
-    <span class="top-title">FitAI Pro</span>
-    <button class="notif-btn"><span>🔔</span><div class="notif-dot"></div></button>
+<div class="topbar">
+  <div class="av" id="uav">AZ</div>
+  <div class="logo">FitAI Pro</div>
+  <div class="nbtn">🔔<div class="ndot"></div></div>
+</div>
+
+<div class="scroll">
+
+<!-- HOME -->
+<div class="screen active" id="s-home">
+  <div class="hero">
+    <div class="hlbl">Xush kelibsiz</div>
+    <div class="hname" id="uname"><span class="hn">Abdulaziz</span><br>Zakirov</div>
+    <div class="hstats">
+      <div class="hs"><div class="hsv" id="hkal">0</div><div class="hsl">Kaloriya</div></div>
+      <div class="hs"><div class="hsv" id="hqad">0</div><div class="hsl">Qadam</div></div>
+      <div class="hs"><div class="hsv" id="hfaol">0m</div><div class="hsl">Faol</div></div>
+    </div>
   </div>
 
-  <div class="content">
-
-    <!-- HOME -->
-    <div class="screen active" id="s-home">
-      <div class="hero-block">
-        <div class="hero-label">Xush kelibsiz</div>
-        <div class="hero-name" id="user-name">Sardor<br>Toshmatov</div>
-        <div class="hero-stats-row">
-          <div class="hero-stat"><div class="hero-stat-val">487</div><div class="hero-stat-lbl">Kaloriya</div></div>
-          <div class="hero-stat"><div class="hero-stat-val">8.4k</div><div class="hero-stat-lbl">Qadam</div></div>
-          <div class="hero-stat"><div class="hero-stat-val">42m</div><div class="hero-stat-lbl">Faol</div></div>
-        </div>
-      </div>
-      <div class="streak-row">
-        <div class="streak-card"><div class="streak-icon si-lime">🔥</div><div class="streak-val">12</div><div class="streak-lbl">Streak</div></div>
-        <div class="streak-card"><div class="streak-icon si-orange">💧</div><div class="streak-val">1.8L</div><div class="streak-lbl">Suv</div></div>
-        <div class="streak-card"><div class="streak-icon si-blue">🌙</div><div class="streak-val">7.5h</div><div class="streak-lbl">Uyqu</div></div>
-      </div>
-      <div class="sec-hdr"><div class="sec-t">Bugungi mashq</div><div class="sec-l" onclick="switchTab('workout')">Barchasi</div></div>
-      <div class="today-card">
-        <div class="today-top">
-          <div class="today-title">Yuqori tana kuchi</div>
-          <div class="today-sub">
-            <span>⏱ 45 min</span>
-            <span>🔥 350 kcal</span>
-            <span>✅ 2/5</span>
-          </div>
-          <div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:40%"></div></div>
-        </div>
-        <div class="exs-list">
-          <div class="ex-row"><div class="ex-check done">✓</div><div class="ex-name done">Push-up</div><div class="ex-meta">3×15</div></div>
-          <div class="ex-row"><div class="ex-check done">✓</div><div class="ex-name done">Pull-up</div><div class="ex-meta">3×8</div></div>
-          <div class="ex-row"><div class="ex-check"></div><div class="ex-name">Dumbbell press</div><div class="ex-meta">4×12</div></div>
-          <div class="ex-row"><div class="ex-check"></div><div class="ex-name">Tricep dips</div><div class="ex-meta">3×10</div></div>
-          <div class="ex-row"><div class="ex-check"></div><div class="ex-name">Plank</div><div class="ex-meta">3×45s</div></div>
-        </div>
-      </div>
-      <button class="start-btn" onclick="switchTab('ai')">▶ Mashqni Davom Ettirish</button>
-    </div>
-
-    <!-- AI -->
-    <div class="screen" id="s-ai">
-      <div class="ai-wrap">
-        <div class="ai-top">
-          <div class="ai-av">🤖</div>
-          <div><div class="ai-name-lbl">FitBot AI</div><div class="ai-status"><div class="pulse"></div> Faol · Shaxsiy treneringiz</div></div>
-        </div>
-        <div class="chat-msgs" id="chat-area">
-          <div class="msg msg-ai">Salom! Bugun 2 ta mashqni bajardingiz — zo'r! Qolgan 3 tasi uchun yordam berishga tayyorman 💪</div>
-          <div class="typing-row" id="typing"><div class="typing-bubble"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>
-        </div>
-        <div class="chips-wrap">
-          <div class="chip" onclick="doChip('Bugungi mashqlarni tushuntir')">📋 Bugungi reja</div>
-          <div class="chip" onclick="doChip('Qorin uchun mashqlar')">💪 Abs</div>
-          <div class="chip" onclick="doChip('Ovqatlanish maslahati')">🥗 Ovqat</div>
-          <div class="chip" onclick="doChip('Motivatsiya kerak!')">🔥 Motivatsiya</div>
-        </div>
-        <div class="chat-row">
-          <input class="chat-inp" id="ci" placeholder="Savol yozing..." onkeydown="if(event.key==='Enter')send()"/>
-          <button class="send-btn" onclick="send()">➤</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- WORKOUT -->
-    <div class="screen" id="s-workout">
-      <div class="sec-hdr" style="margin-top:4px;"><div class="sec-t">Mashq dasturlari</div></div>
-      <div class="wlevel">
-        <button class="wlvl on" onclick="setLvl(this)">Boshlang'ich</button>
-        <button class="wlvl" onclick="setLvl(this)">O'rta</button>
-        <button class="wlvl" onclick="setLvl(this)">Murakkab</button>
-        <button class="wlvl" onclick="setLvl(this)">Sport</button>
-      </div>
-      <div class="wcards">
-        <div class="wcard" onclick="doChip('Butun tana mashqini tushuntir')">
-          <div class="wcard-ico ico-l">🏃</div>
-          <div><div class="wcard-t">Butun tana</div><div class="wcard-m">45 min · 6 mashq</div><div class="kcal-badge">350 kcal</div></div>
-          <span class="wcard-arr">›</span>
-        </div>
-        <div class="wcard" onclick="doChip('Kardio HIIT mashqini tushuntir')">
-          <div class="wcard-ico ico-r">🔥</div>
-          <div><div class="wcard-t">Kardio HIIT</div><div class="wcard-m">30 min · Interval</div><div class="kcal-badge">280 kcal</div></div>
-          <span class="wcard-arr">›</span>
-        </div>
-        <div class="wcard" onclick="doChip('Kuch mashqlar dasturini tushuntir')">
-          <div class="wcard-ico ico-b">💪</div>
-          <div><div class="wcard-t">Kuch & Massa</div><div class="wcard-m">60 min · Og'irlik</div><div class="kcal-badge">420 kcal</div></div>
-          <span class="wcard-arr">›</span>
-        </div>
-        <div class="wcard" onclick="doChip('Yoga mashqlarini tushuntir')">
-          <div class="wcard-ico ico-o">🧘</div>
-          <div><div class="wcard-t">Yoga & Relax</div><div class="wcard-m">40 min · Meditatsiya</div><div class="kcal-badge">120 kcal</div></div>
-          <span class="wcard-arr">›</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- PROGRESS -->
-    <div class="screen" id="s-progress">
-      <div class="sec-hdr" style="margin-top:4px;"><div class="sec-t">Progress</div><div class="sec-l">Bu oy</div></div>
-      <div class="prog-big">
-        <div class="prog-row">
-          <div>
-            <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:3px;">Haftalik maqsad</div>
-            <div class="prog-pct">75%</div>
-            <div class="prog-sub">5 / 7 kun bajarildi</div>
-          </div>
-          <svg width="72" height="72" viewBox="0 0 72 72">
-            <circle cx="36" cy="36" r="28" fill="none" stroke="#2A2A2A" stroke-width="7"/>
-            <circle cx="36" cy="36" r="28" fill="none" stroke="#C8F135" stroke-width="7" stroke-dasharray="176" stroke-dashoffset="44" stroke-linecap="round" transform="rotate(-90 36 36)"/>
-          </svg>
-        </div>
-        <div class="prog-divider"></div>
-        <div class="prog-nums">
-          <div><div class="prog-num-val">2450</div><div class="prog-num-lbl">Kaloriya</div></div>
-          <div><div class="prog-num-val">3.2h</div><div class="prog-num-lbl">Mashq</div></div>
-          <div><div class="prog-num-val">58k</div><div class="prog-num-lbl">Qadam</div></div>
-        </div>
-      </div>
-      <div class="sec-hdr"><div class="sec-t">Haftalik faollik</div></div>
-      <div class="week-grid">
-        <div class="day-col"><div class="day-lbl">Du</div><div class="day-bar-bg"><div class="day-bar" style="height:80%"></div></div><div class="day-num">9</div></div>
-        <div class="day-col"><div class="day-lbl">Se</div><div class="day-bar-bg"><div class="day-bar" style="height:55%"></div></div><div class="day-num">10</div></div>
-        <div class="day-col"><div class="day-lbl">Ch</div><div class="day-bar-bg"><div class="day-bar" style="height:10%"></div></div><div class="day-num">11</div></div>
-        <div class="day-col"><div class="day-lbl">Pa</div><div class="day-bar-bg"><div class="day-bar" style="height:100%"></div></div><div class="day-num">12</div></div>
-        <div class="day-col"><div class="day-lbl">Ju</div><div class="day-bar-bg"><div class="day-bar" style="height:65%"></div></div><div class="day-num">13</div></div>
-        <div class="day-col"><div class="day-lbl">Sh</div><div class="day-bar-bg"><div class="day-bar act" style="height:72%"></div></div><div class="today-dot"></div></div>
-        <div class="day-col"><div class="day-lbl">Ya</div><div class="day-bar-bg"><div class="day-bar" style="height:0%"></div></div><div class="day-num">17</div></div>
-      </div>
-      <div class="sec-hdr"><div class="sec-t">Tana ko'rsatkichlari</div></div>
-      <div class="body-grid">
-        <div class="bcard"><div class="bcard-icon">⚖️</div><div><span class="bcard-val">74.2</span><span class="bcard-unit"> kg</span></div><div class="bcard-lbl">Vazn</div><div class="bcard-change cp">↓ -1.3 kg</div></div>
-        <div class="bcard"><div class="bcard-icon">📊</div><div><span class="bcard-val">23.1</span></div><div class="bcard-lbl">BMI</div><div class="bcard-change cp">Normal</div></div>
-        <div class="bcard"><div class="bcard-icon">💪</div><div><span class="bcard-val">38.4</span><span class="bcard-unit">%</span></div><div class="bcard-lbl">Muskul</div><div class="bcard-change cp">↑ +0.8%</div></div>
-        <div class="bcard"><div class="bcard-icon">💧</div><div><span class="bcard-val">17.2</span><span class="bcard-unit">%</span></div><div class="bcard-lbl">Yog'</div><div class="bcard-change cp">↓ -0.5%</div></div>
-      </div>
-    </div>
-
+  <div class="srow">
+    <div class="sc lm"><span class="sci">🔥</span><div class="scv" id="sstreak">0</div><div class="scl">Streak</div></div>
+    <div class="sc or"><span class="sci">💧</span><div class="scv" id="ssuv">0L</div><div class="scl">Suv</div></div>
+    <div class="sc bl"><span class="sci">🌙</span><div class="scv" id="suyqu">0h</div><div class="scl">Uyqu</div></div>
   </div>
 
-  <div class="nav-bar">
-    <button class="nav-item on" id="nav-home" onclick="switchTab('home')"><div class="nav-icon">🏠</div><div class="nav-lbl">Bosh</div><div class="nav-ind"></div></button>
-    <button class="nav-item" id="nav-ai" onclick="switchTab('ai')"><div class="nav-icon">🤖</div><div class="nav-lbl">AI</div><div class="nav-ind"></div></button>
-    <button class="nav-item" id="nav-workout" onclick="switchTab('workout')"><div class="nav-icon">🏋️</div><div class="nav-lbl">Mashq</div><div class="nav-ind"></div></button>
-    <button class="nav-item" id="nav-progress" onclick="switchTab('progress')"><div class="nav-icon">📊</div><div class="nav-lbl">Progress</div><div class="nav-ind"></div></button>
+  <div class="wbox">
+    <div class="wt">
+      <div><div class="wttl">💧 Suv nazorati</div><div class="wsub">Maqsad: 8 ta stakan (2.4L)</div></div>
+      <div class="wval" id="wlbl">0 / 8</div>
+    </div>
+    <div class="cups" id="cups"></div>
   </div>
+
+  <div class="sh"><div class="st">Bugungi mashq</div><div class="sl" onclick="go('workout')">Barchasi</div></div>
+  <div class="tc">
+    <div class="tc-top">
+      <div class="tbadge">⚡ BUGUN</div>
+      <div class="ttitle">Yuqori tana kuchi</div>
+      <div class="tmeta"><span>⏱ 45 min</span><span>🔥 350 kcal</span><span>✅ <span id="donecount">0</span>/5</span></div>
+      <div class="pb">
+        <div class="pbg"><div class="pf" id="progbar" style="width:0%"></div></div>
+        <div class="pt"><span class="pp" id="progpct">0%</span><span class="ps">2 mashq qoldi</span></div>
+      </div>
+    </div>
+    <div id="exlist">
+      <div class="erow" onclick="toggleEx(this,0)"><div class="echk off" id="ck0">✓</div><div class="ei"><div class="en" id="en0">Push-up</div><div class="es">Ko'krak, yelka, tricep</div></div><div class="er">3×15</div></div>
+      <div class="erow" onclick="toggleEx(this,1)"><div class="echk off" id="ck1">✓</div><div class="ei"><div class="en" id="en1">Pull-up</div><div class="es">Orqa, bicep</div></div><div class="er">3×8</div></div>
+      <div class="erow" onclick="toggleEx(this,2)"><div class="echk off" id="ck2">✓</div><div class="ei"><div class="en" id="en2">Dumbbell press</div><div class="es">Ko'krak, yelka</div></div><div class="er">4×12</div></div>
+      <div class="erow" onclick="toggleEx(this,3)"><div class="echk off" id="ck3">✓</div><div class="ei"><div class="en" id="en3">Tricep dips</div><div class="es">Tricep, yelka</div></div><div class="er">3×10</div></div>
+      <div class="erow" onclick="toggleEx(this,4)"><div class="echk off" id="ck4">✓</div><div class="ei"><div class="en" id="en4">Plank</div><div class="es">Qorin, barqarorlik</div></div><div class="er">3×45s</div></div>
+    </div>
+  </div>
+  <button class="abtn" onclick="go('ai')">▶ Mashqni Davom Ettirish</button>
+
+  <div class="sh"><div class="st">Tezkor harakatlar</div></div>
+  <div class="qg">
+    <div class="qc g1" onclick="openTimer(45,'Plank')"><span class="qi">⏱</span><div class="qt">Taymer</div><div class="qs">Mashq sanash</div></div>
+    <div class="qc g2" onclick="go('ai')"><span class="qi">🤖</span><div class="qt">AI Maslahat</div><div class="qs">Trenerdan so'ra</div></div>
+    <div class="qc g3" onclick="go('progress')"><span class="qi">📊</span><div class="qt">Progress</div><div class="qs">Natijalaringiz</div></div>
+    <div class="qc g4" onclick="go('workout')"><span class="qi">🏋️</span><div class="qt">Mashqlar</div><div class="qs">Dastur tanlash</div></div>
+  </div>
+</div>
+
+<!-- AI -->
+<div class="screen" id="s-ai">
+  <div class="aiw">
+    <div class="aihero">
+      <div class="aiav">🤖</div>
+      <div>
+        <div class="ain">FitBot AI Trener</div>
+        <div class="aist"><div class="pulse"></div>Faol · 24/7 tayyor</div>
+      </div>
+    </div>
+    <div class="chatw" id="chatw">
+      <div class="msg mai">Salom! Bugun sizga qanday yordam bera olaman? Mashq, ovqat, motivatsiya — hamma narsada yordamlashaman 💪</div>
+      <div class="tr" id="typing"><div class="tb"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>
+    </div>
+    <div class="chps">
+      <div class="chp" onclick="chip('Bugungi mashqni tushuntir')">📋 Bugungi reja</div>
+      <div class="chp" onclick="chip('Qorin uchun mashqlar')">💪 Abs mashqlari</div>
+      <div class="chp" onclick="chip('Ovqatlanish maslahati')">🥗 Ovqatlanish</div>
+      <div class="chp" onclick="chip('Motivatsiya kerak!')">🔥 Motivatsiya</div>
+      <div class="chp" onclick="chip('Bugungi kaloriyam qancha?')">🔢 Kaloriya</div>
+    </div>
+    <div class="crow">
+      <input class="cinp" id="ci" placeholder="Savol yozing..." onkeydown="if(event.key==='Enter')send()"/>
+      <button class="sbtn" onclick="send()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- WORKOUT -->
+<div class="screen" id="s-workout">
+  <div class="sh" style="margin-top:4px;"><div class="st">Mashq dasturlari</div></div>
+  <div class="ltabs">
+    <button class="ltab on" onclick="setLvl(this)">Boshlang'ich</button>
+    <button class="ltab" onclick="setLvl(this)">O'rta</button>
+    <button class="ltab" onclick="setLvl(this)">Murakkab</button>
+    <button class="ltab" onclick="setLvl(this)">Sport</button>
+  </div>
+  <div class="wc lm" onclick="chip('Butun tana mashqini tushuntir')"><div class="wico wlm">🏃</div><div><div class="wct">Butun tana</div><div class="wcm">45 min · 6 mashq</div><div class="wb blm">350 kcal</div></div><div class="wa">›</div></div>
+  <div class="wc rd" onclick="chip('Kardio HIIT mashqini tushuntir')"><div class="wico wrd">🔥</div><div><div class="wct">Kardio HIIT</div><div class="wcm">30 min · Interval</div><div class="wb brd">280 kcal</div></div><div class="wa">›</div></div>
+  <div class="wc bl" onclick="chip('Kuch mashqlar dasturini tushuntir')"><div class="wico wbl">💪</div><div><div class="wct">Kuch & Massa</div><div class="wcm">60 min · Og'irlik</div><div class="wb bbl">420 kcal</div></div><div class="wa">›</div></div>
+  <div class="wc cy" onclick="chip('Yoga va meditatsiya mashqlarini tushuntir')"><div class="wico wcy">🧘</div><div><div class="wct">Yoga & Relax</div><div class="wcm">40 min · Meditatsiya</div><div class="wb bcy">120 kcal</div></div><div class="wa">›</div></div>
+  <div class="wc lm" onclick="openTimer(60,'Umumiy mashq taymeri')"><div class="wico wlm">⏱</div><div><div class="wct">Interval taymer</div><div class="wcm">Mashq vaqtini hisoblash</div><div class="wb blm">Boshlash</div></div><div class="wa">›</div></div>
+</div>
+
+<!-- PROGRESS -->
+<div class="screen" id="s-progress">
+  <div class="sh" style="margin-top:4px;"><div class="st">Progress</div><div class="sl">Bu oy</div></div>
+  <div class="ph">
+    <div class="pt2">
+      <div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:3px;">Haftalik maqsad</div>
+        <div class="pbig" id="pgpct">0%</div><div class="pbig-l" id="pgdays">0 / 7 kun bajarildi</div></div>
+      <svg width="76" height="76" viewBox="0 0 76 76" class="rsv">
+        <circle cx="38" cy="38" r="30" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="7"/>
+        <circle cx="38" cy="38" r="30" fill="none" stroke="url(#lg)" stroke-width="7" stroke-dasharray="188"
+          id="ringfill" stroke-dashoffset="188" stroke-linecap="round"/>
+        <defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#C8F135"/><stop offset="100%" stop-color="#4ADE80"/></linearGradient></defs>
+      </svg>
+    </div>
+    <div class="pdv"></div>
+    <div class="pns">
+      <div><div class="pnv" id="pkal">0</div><div class="pnl">Kaloriya</div></div>
+      <div><div class="pnv" id="pmashq">0h</div><div class="pnl">Mashq</div></div>
+      <div><div class="pnv" id="pqadam">0k</div><div class="pnl">Qadam</div></div>
+    </div>
+  </div>
+
+  <div class="sh"><div class="st">Haftalik faollik</div></div>
+  <div class="wkg" id="weekgrid"></div>
+
+  <div class="sh" style="margin-top:8px;"><div class="st">Tana ko'rsatkichlari</div></div>
+  <div class="bgr">
+    <div class="bc lm"><div class="bci">⚖️</div><div class="bcv" id="bvazn">0<span class="bcu"> kg</span></div><div class="bcl">Vazn</div><div class="bcc cp">↓ -1.3 kg</div></div>
+    <div class="bc bl"><div class="bci">📊</div><div class="bcv" id="bbmi">0</div><div class="bcl">BMI</div><div class="bcc cp">Normal</div></div>
+    <div class="bc or"><div class="bci">💪</div><div class="bcv" id="bmuskul">0<span class="bcu">%</span></div><div class="bcl">Muskul</div><div class="bcc cp">↑ +0.8%</div></div>
+    <div class="bc cy"><div class="bci">💧</div><div class="bcv" id="byog">0<span class="bcu">%</span></div><div class="bcl">Yog'</div><div class="bcc cp">↓ -0.5%</div></div>
+  </div>
+</div>
+
+</div><!-- end scroll -->
+
+<!-- TIMER OVERLAY -->
+<div class="tov" id="tov">
+  <div class="tbox">
+    <div class="ttl2">⏱ TAYMER</div>
+    <div class="tex" id="tex">Plank</div>
+    <div class="trw">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="60" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+        <circle cx="70" cy="70" r="60" fill="none" stroke="url(#tlg)" stroke-width="8" stroke-dasharray="377"
+          id="tring" stroke-dashoffset="0" stroke-linecap="round"/>
+        <defs><linearGradient id="tlg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#C8F135"/><stop offset="100%" stop-color="#4ADE80"/></linearGradient></defs>
+      </svg>
+      <div class="tnum"><div class="tsec" id="tsec">45</div><div class="tsub2">sekund</div></div>
+    </div>
+    <div class="tbtns">
+      <button class="tbtn st" id="tbtnst" onclick="timerToggle()">▶ Boshlash</button>
+      <button class="tbtn sk" onclick="closeTimer()">✕ Yopish</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="ni on" id="nav-home" onclick="go('home')"><div class="nic">🏠</div><div class="nil">Bosh</div><div class="nid"></div></button>
+  <button class="ni" id="nav-ai" onclick="go('ai')"><div class="nic">🤖</div><div class="nil">AI</div><div class="nid"></div></button>
+  <button class="ni" id="nav-workout" onclick="go('workout')"><div class="nic">🏋️</div><div class="nil">Mashq</div><div class="nid"></div></button>
+  <button class="ni" id="nav-progress" onclick="go('progress')"><div class="nic">📊</div><div class="nil">Progress</div><div class="nid"></div></button>
+</div>
 </div>
 
 <script>
 const tg = window.Telegram?.WebApp;
-if(tg){
-  tg.ready();
-  tg.expand();
-  tg.setHeaderColor('#0D0D0D');
-  tg.setBackgroundColor('#0D0D0D');
-  const u = tg.initDataUnsafe?.user;
-  if(u){
-    const fn = u.first_name || '';
-    const ln = u.last_name || '';
-    const ini = ((fn[0]||'')+(ln[0]||'')).toUpperCase() || 'U';
-    document.getElementById('user-initials').textContent = ini;
-    document.getElementById('user-name').innerHTML = fn+'<br>'+(ln||'');
+if(tg){tg.ready();tg.expand();tg.setHeaderColor?.('#07090F');tg.setBackgroundColor?.('#07090F');}
+
+// USER
+const u = tg?.initDataUnsafe?.user;
+if(u){
+  const fn=u.first_name||'',ln=u.last_name||'';
+  const ini=((fn[0]||'')+(ln[0]||'')).toUpperCase()||'U';
+  document.getElementById('uav').textContent=ini;
+  document.getElementById('uname').innerHTML=`<span class="hn">${fn}</span><br>${ln}`;
+}
+
+// ANIMATE COUNT-UP
+function animCount(el,from,to,duration,suffix=''){
+  const start=Date.now();
+  const tick=()=>{
+    const p=Math.min(1,(Date.now()-start)/duration);
+    const ease=1-Math.pow(1-p,3);
+    const val=Math.round(from+(to-from)*ease);
+    el.textContent=suffix?val+suffix:val;
+    if(p<1)requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+// START ANIMATIONS ON LOAD
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    animCount(document.getElementById('hkal'),0,487,1400);
+    animCount(document.getElementById('hqad'),0,8400,1600);
+    animCount(document.getElementById('hfaol'),0,42,1200,'m');
+    animCount(document.getElementById('sstreak'),0,12,1000);
+    setTimeout(()=>{document.getElementById('ssuv').textContent='1.8L';},800);
+    setTimeout(()=>{document.getElementById('suyqu').textContent='7.5h';},1000);
+    // Progress bar
+    setTimeout(()=>{
+      document.getElementById('progbar').style.width='40%';
+      document.getElementById('progpct').textContent='40%';
+    },600);
+    // Progress screen
+    setTimeout(()=>{
+      animCount(document.getElementById('pkal'),0,2450,1600);
+      animCount(document.getElementById('pqadam'),0,58,1400,'k');
+      setTimeout(()=>{document.getElementById('pmashq').textContent='3.2h';},900);
+      // Ring
+      setTimeout(()=>{
+        document.getElementById('ringfill').style.transition='stroke-dashoffset 1.4s cubic-bezier(.34,1,.64,1)';
+        document.getElementById('ringfill').style.strokeDashoffset='47';
+        document.getElementById('pgpct').textContent='75%';
+        document.getElementById('pgdays').textContent='5 / 7 kun bajarildi';
+      },400);
+      // Body stats
+      setTimeout(()=>{
+        animCount(document.getElementById('bvazn'),0,74.2,1200);
+        animCount(document.getElementById('bbmi'),0,23.1,1200);
+        animCount(document.getElementById('bmuskul'),0,38.4,1200);
+        animCount(document.getElementById('byog'),0,17.2,1200);
+      },600);
+    },300);
+  },300);
+  buildWater();
+  buildWeekGrid();
+});
+
+// WATER CUPS
+let waterCount=0;
+function buildWater(){
+  const c=document.getElementById('cups');
+  c.innerHTML='';
+  for(let i=0;i<8;i++){
+    const d=document.createElement('div');
+    d.className='cup'+(i<waterCount?' on':'');
+    d.innerHTML=`<div class="cf" style="height:${i<waterCount?'100%':'0%'}"></div>`;
+    d.onclick=()=>{waterCount=i<waterCount?i:i+1;buildWater();document.getElementById('wlbl').textContent=waterCount+' / 8';if(tg)tg.HapticFeedback?.impactOccurred('light');};
+    c.appendChild(d);
   }
 }
 
-const RESP = {
-  "bugungi mashqlarni tushuntir":"Bugungi Yuqori tana kuchi:\n\n✅ Push-up 3×15 — bajarildi\n✅ Pull-up 3×8 — bajarildi\n⬜ Dumbbell press 4×12\n⬜ Tricep dips 3×10\n⬜ Plank 3×45s\n\n40% bajarildi! Davom eting 💪",
-  "qorin uchun mashqlar":"Abs uchun 4 ta asosiy mashq:\n\n🔥 Plank — 3×45s\n🔥 Crunch — 3×20\n🔥 Leg raise — 3×15\n🔥 Russian twist — 3×20\n\nHar 2 kunda bir marta bajaring!",
-  "ovqatlanish maslahati":"Optimal ovqatlanish:\n\n🥩 Oqsil: ~120g/kun\n🌾 Karbohidrat: guruch, suli\n🥑 Yog': avokado, zaytun\n💧 Suv: 2.5–3L/kun\n\nBugun 1.8L — yana 0.7L qoldi!",
-  "motivatsiya kerak!":"12 kunlik streak — bu kuchli!\n\n→ Har mashq yangi versiyangga qadam\n→ Bugun og'ir — ertaga oson\n→ Natija ko'rinmasa ham, tana o'zgarmoqda\n\nTur va hozir qimirla! 3... 2... 1... 🚀",
-  "butun tana mashqini tushuntir":"Butun tana (45 min):\n1️⃣ Isitish 5min\n2️⃣ Squat 4×15\n3️⃣ Push-up 3×12\n4️⃣ Deadlift 3×10\n5️⃣ Row 3×12\n6️⃣ Plank 3×30s\n7️⃣ Sovitish 5min",
-  "kardio hiit mashqini tushuntir":"HIIT Kardio (30 min):\n⚡ Sprint 30s + yurish 60s × 6\n⚡ Jumping jacks 2min\n⚡ Burpee 3×10\n⚡ Mountain climber 3×20\n\n~280 kaloriya! Haftada 3 marta 🏃",
-  "kuch mashqlar dasturini tushuntir":"Kuch dasturi 3 kun/hafta:\n💪 Du: Ko'krak+Yelka\n💪 Ch: Orqa+Bicep\n💪 Ju: Oyoqlar\n\nHar 2 haftada og'irlikni +5% oshiring!",
-  "yoga mashqlarini tushuntir":"Yoga (40 min):\n🧘 Child's Pose 2min\n🧘 Downward Dog 3×30s\n🧘 Warrior I&II 2×30s\n🧘 Pigeon Pose 2min\n🧘 Savasana 5min\n\nHar nafas bilan chuqurroq cho'zing 🌿"
+// WEEK GRID
+function buildWeekGrid(){
+  const days=['Du','Se','Ch','Pa','Ju','Sh','Ya'];
+  const heights=[80,55,10,100,65,72,0];
+  const nums=[9,10,11,12,13,14,15];
+  const g=document.getElementById('weekgrid');
+  g.innerHTML='';
+  days.forEach((d,i)=>{
+    const isToday=i===5;
+    const col=document.createElement('div');col.className='dc';
+    const h=heights[i];
+    col.innerHTML=`<div class="dcl">${d}</div>
+      <div class="bbg"><div class="bf ${h>0?'act':'rest'}" style="height:${isToday?0:h}%;transition:height .8s ease ${i*0.1}s" id="bar${i}"></div></div>
+      ${isToday?`<div class="tdot"></div>`:`<div class="dcn">${nums[i]}</div>`}`;
+    g.appendChild(col);
+    if(h>0)setTimeout(()=>{const b=document.getElementById('bar'+i);if(b)b.style.height=h+'%';},400+i*100);
+  });
+}
+
+// EXERCISE TOGGLE
+let doneArr=[false,false,false,false,false];
+function toggleEx(row,idx){
+  doneArr[idx]=!doneArr[idx];
+  const ck=document.getElementById('ck'+idx);
+  const en=document.getElementById('en'+idx);
+  ck.className='echk '+(doneArr[idx]?'on':'off');
+  en.className='en '+(doneArr[idx]?'dn':'');
+  const cnt=doneArr.filter(Boolean).length;
+  document.getElementById('donecount').textContent=cnt;
+  const pct=Math.round(cnt/5*100);
+  document.getElementById('progbar').style.width=pct+'%';
+  document.getElementById('progpct').textContent=pct+'%';
+  animCount(document.getElementById('hkal'),0,487+cnt*35,600);
+  if(tg)tg.HapticFeedback?.impactOccurred('light');
+}
+
+// NAVIGATION
+function go(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('s-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('on');
+  if(tg)tg.HapticFeedback?.selectionChanged?.();
+}
+
+function setLvl(el){document.querySelectorAll('.ltab').forEach(l=>l.classList.remove('on'));el.classList.add('on');}
+
+// AI CHAT
+const RESP={
+  "bugungi mashqni tushuntir":"Bugungi Yuqori tana kuchi:\n\n✅ Push-up 3×15\n✅ Pull-up 3×8\n⬜ Dumbbell press 4×12\n⬜ Tricep dips 3×10\n⬜ Plank 3×45s\n\nHar mashq orasida 60-90s dam oling. Davom eting! 💪",
+  "qorin uchun mashqlar":"Top 4 abs mashqi:\n\n🔥 Plank — 3×45s (barqarorlik)\n🔥 Crunch — 3×20 (yuqori qorin)\n🔥 Leg raise — 3×15 (pastki qorin)\n🔥 Russian twist — 3×20 (yon)\n\nHar 2 kunda 1 marta — mushaklar dam olsin!",
+  "ovqatlanish maslahati":"Siz uchun optimal rejim:\n\n🥩 Oqsil: 120-140g/kun\n🌾 Karbohidrat: Guruch, suli, non\n🥑 Yog': Avokado, zaytun moyi\n💧 Suv: 2.5-3L/kun\n\n⏰ Ovqat vaqtlari:\n• Nonushta: 7-9\n• Tushlik: 12-14\n• Kechki: 18-20",
+  "motivatsiya kerak!":"💪 SARDOR, SEN ALLAQACHON G'OLIB!\n\n12 kunlik streak — bu juda kuchli!\n\n→ Katta natijalar kichik qadamlardan\n→ Bugun og'ir — ertaga oson\n→ Tana har mashqda o'zgarmoqda\n\nHOZIR tur va qimirla! 3... 2... 1... 🚀",
+  "bugungi kaloriyam qancha?":"📊 Bugungi kaloriya hisobi:\n\n🏃 Bajarilgan mashqlar: ~190 kcal\n🚶 Qadam (8.4k): ~297 kcal\n\n💥 Jami yongan: ~487 kcal\n🎯 Maqsad: 600 kcal\n\nYana 113 kcal qoldi — qolgan mashqlarni bajaring!",
+  "butun tana mashqini tushuntir":"Butun tana (45 min):\n1️⃣ Isitish 5min\n2️⃣ Squat 4×15\n3️⃣ Push-up 3×12\n4️⃣ Deadlift 3×10\n5️⃣ Dumbbell row 3×12\n6️⃣ Plank 3×30s\n7️⃣ Sovitish 5min\n\n~350 kcal yonadi 💪",
+  "kardio hiit mashqini tushuntir":"HIIT Kardio (30 min):\n\n⚡ Sprint 30s + yurish 60s × 6\n⚡ Jumping jacks 2min\n⚡ Burpee 3×10\n⚡ Mountain climber 3×20\n\n~280 kcal! Haftada 3 marta 🏃",
+  "kuch mashqlar dasturini tushuntir":"Kuch dasturi (3 kun/hafta):\n\n💪 Du: Ko'krak+Yelka\nBench 4×8, Press 3×10\n\n💪 Ch: Orqa+Bicep\nDeadlift 4×6, Row 3×10\n\n💪 Ju: Oyoqlar\nSquat 4×10, Lunge 3×12\n\nHar 2 haftada +5% og'irlik!",
+  "yoga va meditatsiya mashqlarini tushuntir":"Yoga & Relax (40 min):\n\n🧘 Child's Pose — 2 min\n🧘 Downward Dog — 3×30s\n🧘 Warrior I&II — 2×30s\n🧘 Pigeon Pose — 2 min\n🧘 Savasana — 5 min\n\nHar nafas bilan chuqurroq cho'zing 🌿"
 };
 
 function getResp(t){
   const k=t.toLowerCase();
-  for(let r in RESP){if(k.includes(r.split(' ')[0]))return RESP[r];}
-  const d=["Savol uchun rahmat! Aniqroq so'rasing, yaxshiroq yordam beraman.","12 kunlik streak — ajoyib! Davom eting, natija ko'rinadi!","Bugun qolgan 3 mashqni bajaring — 40% allaqachon uddaladingiz!"];
+  for(let r in RESP){if(k.includes(r.split(' ')[0])||k.includes(r.split(' ')[1]||'zz'))return RESP[r];}
+  const d=["Savol uchun rahmat! Aniqroq yozing — yaxshiroq yordam beraman 💪","12 kunlik streak — zo'r! Davom eting, natija albatta ko'rinadi!","Bugun qolgan mashqlarni bajaring — siz allaqachon boshlagan eng qiyin qadamni tashladingiz!"];
   return d[Math.floor(Math.random()*d.length)];
 }
-
 function addMsg(t,r){
-  const a=document.getElementById('chat-area');
-  const tr=document.getElementById('typing');
-  const d=document.createElement('div');
-  d.className='msg msg-'+r;d.textContent=t;
+  const a=document.getElementById('chatw'),tr=document.getElementById('typing');
+  const d=document.createElement('div');d.className='msg '+(r==='ai'?'mai':'mu');
+  d.textContent=t.replace(/[*_]/g,'');
   a.insertBefore(d,tr);a.scrollTop=a.scrollHeight;
 }
-function showT(){const a=document.getElementById('chat-area');document.getElementById('typing').classList.add('show');a.scrollTop=a.scrollHeight;}
+function showT(){const a=document.getElementById('chatw');document.getElementById('typing').classList.add('show');a.scrollTop=a.scrollHeight;}
 function hideT(){document.getElementById('typing').classList.remove('show');}
+function send(){const i=document.getElementById('ci'),t=i.value.trim();if(!t)return;addMsg(t,'user');i.value='';if(tg)tg.HapticFeedback?.impactOccurred('light');showT();setTimeout(()=>{hideT();addMsg(getResp(t),'ai');},900+Math.random()*600);}
+function chip(t){go('ai');setTimeout(()=>{addMsg(t,'user');showT();setTimeout(()=>{hideT();addMsg(getResp(t),'ai');},900);},120);}
 
-function send(){
-  const i=document.getElementById('ci');
-  const t=i.value.trim();if(!t)return;
-  addMsg(t,'user');i.value='';
-  if(tg)tg.HapticFeedback?.impactOccurred('light');
-  showT();
-  setTimeout(()=>{hideT();addMsg(getResp(t),'ai');},900+Math.random()*600);
+// TIMER
+let timerSec=45,timerTotal=45,timerRunning=false,timerInt=null;
+function openTimer(sec,name){
+  timerSec=sec;timerTotal=sec;timerRunning=false;
+  document.getElementById('tsec').textContent=sec;
+  document.getElementById('tex').textContent=name;
+  document.getElementById('tbtnst').textContent='▶ Boshlash';
+  document.getElementById('tring').style.strokeDashoffset='0';
+  document.getElementById('tov').classList.add('show');
+  if(timerInt)clearInterval(timerInt);
 }
-
-function doChip(t){
-  switchTab('ai');
-  setTimeout(()=>{addMsg(t,'user');showT();setTimeout(()=>{hideT();addMsg(getResp(t),'ai');},900);},100);
+function closeTimer(){document.getElementById('tov').classList.remove('show');if(timerInt)clearInterval(timerInt);timerRunning=false;}
+function timerToggle(){
+  if(timerRunning){clearInterval(timerInt);timerRunning=false;document.getElementById('tbtnst').textContent='▶ Davom';}
+  else{
+    timerRunning=true;document.getElementById('tbtnst').textContent='⏸ Pauza';
+    timerInt=setInterval(()=>{
+      timerSec--;
+      document.getElementById('tsec').textContent=timerSec;
+      const prog=1-(timerSec/timerTotal);
+      document.getElementById('tring').style.strokeDashoffset=(377*prog).toFixed(1);
+      if(tg&&timerSec%10===0)tg.HapticFeedback?.impactOccurred('light');
+      if(timerSec<=0){clearInterval(timerInt);timerRunning=false;document.getElementById('tbtnst').textContent='✓ Tugadi';if(tg)tg.HapticFeedback?.notificationOccurred('success');}
+    },1000);
+  }
 }
-
-function switchTab(n){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('on'));
-  document.getElementById('s-'+n).classList.add('active');
-  document.getElementById('nav-'+n).classList.add('on');
-  if(tg)tg.HapticFeedback?.selectionChanged();
-}
-
-function setLvl(el){
-  document.querySelectorAll('.wlvl').forEach(l=>l.classList.remove('on'));
-  el.classList.add('on');
-}
-
-const p=new URLSearchParams(window.location.search);
-const tab=p.get('tab');
-if(tab)switchTab(tab);
 </script>
 </body>
 </html>
